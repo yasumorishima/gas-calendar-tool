@@ -1,192 +1,222 @@
-# GAS Calendar Event Registration Tool
+# 📅 カレンダー一括登録ツール
 
-Google Apps Script-based web application for batch calendar event registration with mobile-optimized UI.
-(Google Apps ScriptベースのWebアプリ。モバイルに最適化されたUIでカレンダーイベントの一括登録を実現)
+**同じ予定を、何日分でもまとめて Google カレンダーに登録できる** スマホ向けの Web アプリです。
+シフト（早番・遅番）、通院、定例の予定などを、1日ずつ入力する手間なく登録できます。
 
-## 🎯 Overview
-
-This tool simplifies recurring event scheduling by allowing batch calendar event creation with a mobile-friendly interface. Designed with accessibility in mind, featuring large touch targets and clear typography suitable for all users.
-
-(定期的な予定の登録を簡素化するツールです。モバイルフレンドリーなインターフェースで複数のイベントを一括作成できます。大きなタッチターゲットと見やすいタイポグラフィで、すべてのユーザーに使いやすい設計です。)
-
-## ✨ Key Features
-
-### Event Management
-- **Batch Event Creation:** Select multiple dates and create events in one operation
-  - (複数日程の一括登録)
-- **Event Templates ("よく使う予定"):** Save frequently used event configurations and fill the form with one tap
-  - (よく使う予定を保存し、ワンタップで入力欄に反映)
-- **Registration Summary:** Shows exactly what will be added (name, time, dates, count) before registering
-  - (登録前に「何を・いつ・何日分」登録するかを表示)
-- **Flexible Scheduling:** Support for both all-day and timed events
-  - (終日イベントと時刻指定イベントの両方に対応)
-- **Color Coding:** Assign colors to events for easy visual identification
-  - (色分けによる視覚的な識別)
-
-### User Experience
-- **Mobile-First Design:** Optimized for smartphone and tablet use
-  - (スマートフォン・タブレット最適化)
-- **Accessibility:** Large font sizes (28px) and touch targets (80px+)
-  - (28pxの大きなフォント、80px以上のタッチターゲット)
-- **Responsive Layout:** Adapts seamlessly between mobile and desktop
-  - (モバイルとデスクトップでシームレスに適応)
-- **Senior-Friendly:** Clear interface with minimal complexity
-  - (シニア層にも使いやすいシンプルなインターフェース)
-
-## 🛠️ Technical Stack
-
-- **Google Apps Script:** Backend logic and Calendar API integration
-- **HTML5/CSS3/JavaScript:** Frontend without external frameworks
-- **PropertiesService:** User-specific data storage
-- **Google Calendar API:** Event creation and management
-
-## 📋 Use Cases
-
-- **Shift Scheduling:** Quick entry of work shift patterns (シフト管理)
-- **Medication Reminders:** Regular medication schedule tracking (服薬リマインダー)
-- **Recurring Meetings:** Batch scheduling of regular meetings (定例会議の一括登録)
-- **Event Planning:** Multi-day event coordination (複数日にわたるイベント管理)
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Google account with Calendar access (カレンダーアクセス権限のあるGoogleアカウント)
-- Google Apps Script project (Google Apps Scriptプロジェクト)
-
-### Installation
-
-1. Create a new Google Apps Script project
-   - (新しいGoogle Apps Scriptプロジェクトを作成)
-2. Copy `Code.gs` content to the script editor
-   - (`Code.gs`の内容をスクリプトエディタにコピー)
-3. Create a new HTML file named `Index.html`
-   - (`Index.html`という名前の新しいHTMLファイルを作成)
-4. Copy the HTML content to the file
-   - (HTMLコンテンツをファイルにコピー)
-5. Deploy as web app (Webアプリとしてデプロイ):
-   - Click "Deploy" > "New deployment"
-   - Select type: "Web app"
-   - Execute as: "Me"
-   - Who has access: "Anyone with Google account"
-   - Click "Deploy"
-
-### Auto deploy (自動デプロイ)
-
-Pushing changes to `Code.gs` / `Index.html` / `appsscript.json` on `main` triggers
-`.github/workflows/deploy-gas.yml`, which runs `clasp push` and updates the existing
-web app deployment to a new version (the URL stays the same).
-(`main` に反映すると GitHub Actions が clasp で自動デプロイし、同じURLのまま新バージョンになります)
-
-- Required secret: `CLASPRC_JSON` — contents of `~/.clasprc.json` after `clasp login`
-  (リポジトリの Settings → Secrets and variables → Actions に登録)
-- Script ID is in `.clasp.json`, deployment ID in the workflow file
-- Can also be run manually from the Actions tab ("Run workflow")
-- ⚠️ Do not edit code directly in the Apps Script editor — it will be overwritten by the next auto deploy. Edit on GitHub instead.
-  (GASエディタで直接編集した内容は次の自動デプロイで上書きされます。修正は GitHub 側で行ってください)
-- If the deploy fails with an auth error, run `clasp login` again and update the `CLASPRC_JSON` secret.
-  (認証エラーで失敗したら `clasp login` し直して Secret を更新)
-
-### Usage
-
-The screen is a single flow of three steps. (画面は ①→②→③ の一本の流れになっています)
-
-1. **① 予定の内容 (Event details)**
-   - Tap a "よく使う予定" (saved template) to fill in the form, or type name / time / color yourself.
-   - (「よく使う予定」をタップすると入力欄に反映されます。手入力も可能)
-   - "⭐ この内容を「よく使う予定」に保存" saves the current form as a template. **This does NOT add anything to the calendar.** Saving with an existing name overwrites it.
-   - (保存ボタンはテンプレートとして保存するだけで、カレンダーには登録されません。同じ名前で保存すると上書きされます)
-2. **② 日付を選ぶ (Pick dates)** — choose the month and tap one or more dates (月を選び、日付を複数タップ)
-3. **③ カレンダーに登録 (Register)** — check the summary ("「早番」を 9月 3日・10日 の 2日分 登録します") and press "📅 カレンダーに登録する".
-   - (内容の確認文を見てから登録ボタンを押します。登録先カレンダーは通常変更不要です)
-4. Templates can be deleted from "⚙️ よく使う予定の管理" at the bottom (一番下の管理欄から削除できます)
-
-## 📱 Mobile Optimization
-
-### Design Principles
-- Minimum touch target: 80px × 80px (最小タッチターゲット)
-- Font size: 28px for main content (メインコンテンツのフォントサイズ)
-- Left/right padding: 16px for comfortable viewing (快適な閲覧のための左右パディング)
-- Rounded corners (12px) for modern look (モダンな見た目のための角丸)
-- No horizontal scrolling (横スクロールなし)
-
-### Responsive Breakpoint
-- Mobile/Tablet: ≤ 1024px (full-width layout)
-- Desktop: ≥ 1025px (centered layout with gradient background)
-
-## 🔧 Technical Highlights
-
-### Backend (Google Apps Script)
-```javascript
-// User authentication and event storage
-function getCurrentUserEmailAndEventNames()
-function addEventNames(newEventDetails)
-function deleteEventNameFromList(nameToDelete)
-function getEventNameDetails(eventName)
-function addEventsToCalendarDirectly(calendarId, month, days, eventTitle, ...)
-```
-
-### Frontend Features
-- Pure vanilla JavaScript (no jQuery or frameworks)
-  - (ピュアなバニラJavaScript - jQueryやフレームワーク不要)
-- CSS Grid for responsive layout
-- Media queries for adaptive design
-
-### Data Storage
-- User Properties for individual event templates
-  - (個別のイベントテンプレート用のユーザープロパティ)
-- JSON serialization for complex data structures
-- No external database required (外部データベース不要)
-
-## 🎨 Design Features
-
-### Color Palette
-- Primary: Purple gradient (#667eea → #764ba2)
-- Success: Green (#26de81 → #20bf6b)
-- Danger: Red (#ff4757)
-- Neutral: Grays (#f8f9fa, #e5e5e5)
-
-### Typography
-- System fonts for better performance
-- Large, clear text for readability (可読性の高い大きく明瞭なテキスト)
-- Bold weights for important elements
-
-## 📝 Code Structure
-
-```
-gas-calendar-tool/
-├── Code.gs                          # Google Apps Script backend
-├── Index.html                       # Frontend UI
-├── appsscript.json                  # Apps Script manifest (timezone, web app settings)
-├── .clasp.json                      # clasp project config (script ID)
-├── .claspignore                     # Only the 3 files above are pushed
-├── .github/workflows/deploy-gas.yml # Auto deploy on merge to main
-└── CLAUDE.md                        # Notes for Claude Code sessions
-```
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-(貢献、問題報告、機能リクエストを歓迎します！)
-
-## 📄 License
-
-This project is open source and available under the MIT License.
-
-## 👤 Author
-
-**Yasunori Morishima (盛島康徳)**
-- Kaggle: [@yasunorim](https://www.kaggle.com/yasunorim)
-- LinkedIn: [Yasunori Morishima](https://www.linkedin.com/in/yasunori-morishima-b70229241/)
-- GitHub: [@yasumorishima](https://github.com/yasumorishima)
-
-## 🙏 Acknowledgments
-
-- Built with Google Apps Script platform
-- UI/UX design inspired by modern mobile-first principles
-- Accessibility considerations from WCAG guidelines
+<p align="center">
+  <img src="docs/images/demo.gif" width="320" alt="使い方の流れ（よく使う予定をタップ → 日付をタップ → 登録）">
+</p>
+<p align="center"><sub>▲ 実際の操作の流れ（約20秒）。赤い丸がタップした場所です</sub></p>
 
 ---
 
-> 💡 *Making calendar management simple and accessible for everyone*
-> 
-> (すべての人にとってシンプルでアクセスしやすいカレンダー管理を)
+## 🌟 できること
+
+| | |
+|---|---|
+| 📆 **まとめて登録** | カレンダーで日付をポンポンとタップするだけ。5日分でも20日分でも1回で登録できます |
+| ⭐ **よく使う予定** | 「早番 7:00〜16:00」のような予定を保存しておけば、次からはワンタップで入力完了 |
+| 👀 **登録前に確認** | 「『早番』を 12月3日・4日… の 5日分 登録します」と、何が登録されるかを文章で表示 |
+| 🎨 **色分け** | Google カレンダーの色（青・オレンジ・緑など）を予定ごとに指定できます |
+| 🔁 **二重登録しない** | 同じ日に同じ名前の予定がすでにあれば、自動でスキップします |
+| 📱 **スマホで見やすい** | 大きな文字・大きなボタン。年配の方でも押し間違えにくいデザインです |
+
+---
+
+## 📖 使い方（3ステップ）
+
+画面は上から **① → ② → ③** の順に並んでいます。上から順に進めるだけです。
+
+<table>
+<tr>
+<th width="33%">① 予定の内容を決める</th>
+<th width="33%">② 日付を選ぶ</th>
+<th width="33%">③ カレンダーに登録</th>
+</tr>
+<tr valign="top">
+<td><img src="docs/images/step1.png" alt="① 予定の内容"></td>
+<td><img src="docs/images/step2.png" alt="② 日付を選ぶ"></td>
+<td><img src="docs/images/step3.png" alt="③ カレンダーに登録"></td>
+</tr>
+<tr valign="top">
+<td>
+
+**「よく使う予定」をタップ**すると、名前・時間・色が自動で入ります。<br>
+初めての予定は、名前・時間・色を手で入力します。
+
+</td>
+<td>
+
+**登録したい日をタップ**します（もう一度タップで解除）。<br>
+何日でも選べます。月は上の欄で切り替えます。
+
+</td>
+<td>
+
+**確認文を読んで**、合っていれば<br>
+**「📅 カレンダーに登録する」** を押します。<br>
+画面の下に「◯件追加しました」と出たら完了です。
+
+</td>
+</tr>
+</table>
+
+---
+
+## ⭐ 「よく使う予定」と「カレンダーに登録」の違い
+
+ここが一番まぎらわしいところです。**2つはまったく別のボタン**です。
+
+```mermaid
+flowchart LR
+    A["⭐ この内容を<br>「よく使う予定」に保存"] -->|保存されるだけ| B[("よく使う予定<br>（このアプリ内のメモ）")]
+    B -->|次回からタップで呼び出し| C["① 予定の内容"]
+    C --> D["② 日付を選ぶ"] --> E["📅 カレンダーに登録する"]
+    E -->|ここで初めて| F[("Google カレンダー")]
+
+    style A fill:#e8f8ee,stroke:#20bf6b
+    style B fill:#e8f8ee,stroke:#20bf6b
+    style E fill:#ece9fb,stroke:#667eea
+    style F fill:#ece9fb,stroke:#667eea
+```
+
+| ボタン | 何が起きる？ | Google カレンダーに予定は入る？ |
+|---|---|---|
+| ⭐ この内容を「よく使う予定」に保存 | 入力内容を**テンプレートとして保存**。次回からワンタップで呼び出せる | ❌ 入らない |
+| 📅 カレンダーに登録する | 選んだ日付に**実際に予定を登録** | ✅ 入る |
+
+<p align="center">
+  <img src="docs/images/save.png" width="320" alt="よく使う予定に保存ボタン（保存だけではカレンダーに登録されません）">
+</p>
+
+> 💡 同じ名前で保存すると、前の内容が上書きされます（時間を変えたいときに便利）。
+
+### よく使う予定を消したいとき
+
+画面のいちばん下の **「⚙️ よく使う予定の管理（削除）」** を開き、消したい予定の「削除」を押します。
+（カレンダーに登録済みの予定は消えません）
+
+<p align="center">
+  <img src="docs/images/manage.png" width="320" alt="よく使う予定の管理">
+</p>
+
+---
+
+## ❓ よくある質問
+
+<details>
+<summary><b>登録した予定を取り消したい</b></summary>
+
+このアプリからは削除できません。Google カレンダーのアプリで、該当の予定を開いて削除してください。
+</details>
+
+<details>
+<summary><b>同じ日に2回登録したらどうなる？</b></summary>
+
+同じ日に**同じ名前**の予定がすでにある場合は、自動でスキップされます（二重登録になりません）。
+メッセージの「◯件追加しました」の件数が、実際に追加された数です。
+</details>
+
+<details>
+<summary><b>「登録先カレンダー」は何を入れる？</b></summary>
+
+通常は自分のメールアドレスが自動で入っているので、触らなくて大丈夫です。
+家族と共有しているカレンダーなど、別のカレンダーに入れたいときだけ、そのカレンダーのIDに書き換えます。
+</details>
+
+<details>
+<summary><b>夜勤のように日付をまたぐ予定は？</b></summary>
+
+終了時間が開始時間より前（例: 22:00〜06:00）の場合は、自動で翌日の朝までの予定として登録されます。
+</details>
+
+<details>
+<summary><b>「入力をすべてクリア」を押したら、よく使う予定も消える？</b></summary>
+
+消えません。クリアされるのは画面の入力欄と選んだ日付だけです。
+</details>
+
+---
+
+## 🔧 開発者向け情報
+
+<details>
+<summary><b>技術構成・ファイル構成</b></summary>
+
+- **Google Apps Script**（サーバー側・Google カレンダーへの登録）
+- **HTML / CSS / JavaScript**（画面。外部ライブラリなし）
+- **PropertiesService（UserProperties）**（「よく使う予定」をユーザーごとに保存）
+
+```
+gas-calendar-tool/
+├── Code.gs                          # サーバー側の処理
+├── Index.html                       # 画面（①②③の3ステップ）
+├── appsscript.json                  # GAS の設定（タイムゾーン・Webアプリ設定）
+├── .clasp.json / .claspignore       # clasp の設定（上の3ファイルだけを送る）
+├── .github/workflows/deploy-gas.yml # main に入ったら自動デプロイ
+├── docs/images/                     # README 用の画像・GIF
+├── docs/screenshots/                # 画像・GIF を作り直すスクリプト
+└── CLAUDE.md                        # Claude Code 向けのメモ
+```
+
+サーバー側の関数:
+
+```javascript
+getCurrentUserEmailAndEventNames()   // ユーザーのメールと「よく使う予定」一覧
+addEventNames(newEventDetails)       // よく使う予定を保存（同名は上書き）
+deleteEventNameFromList(name)        // よく使う予定を削除
+addEventsToCalendarDirectly(calendarId, month, days, title, isAllDay, start, end, color)
+```
+</details>
+
+<details>
+<summary><b>自分の Google アカウントに設置する方法</b></summary>
+
+1. [Google Apps Script](https://script.google.com/) で新しいプロジェクトを作成
+2. `Code.gs` の内容をコピーして貼り付け
+3. `Index.html` という HTML ファイルを作り、内容をコピーして貼り付け
+4. 「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
+   - 次のユーザーとして実行: 自分
+   - アクセスできるユーザー: 必要に応じて選択
+5. 表示された URL をスマホで開き、ホーム画面に追加すると便利です
+</details>
+
+<details>
+<summary><b>自動デプロイ（GitHub Actions）</b></summary>
+
+`main` に `Code.gs` / `Index.html` / `appsscript.json` の変更が入ると、
+`.github/workflows/deploy-gas.yml` が `clasp push` して既存のデプロイを新バージョンに更新します（**URLは変わりません**）。
+
+- 必要な Secret: `CLASPRC_JSON`（`clasp login` 後の `~/.clasprc.json` の内容）
+  — Settings → Secrets and variables → Actions に登録
+- スクリプトIDは `.clasp.json`、デプロイIDはワークフローファイル内
+- Actions タブの「Run workflow」から手動実行も可能
+- ⚠️ GAS エディタで直接編集した内容は、次の自動デプロイで上書きされます。修正は GitHub 側で行ってください
+- 認証エラーで失敗したら、`clasp login` し直して Secret を更新してください
+</details>
+
+<details>
+<summary><b>README の画像・GIF を作り直す</b></summary>
+
+画面（`Index.html`）を変更したら、次のコマンドで `docs/images/` の画像とGIFを作り直せます。
+`google.script.run` をダミーに置き換えたページを Playwright（Chromium）でスマホ幅（430px）で操作して撮影しています。
+
+```bash
+./docs/screenshots/make.sh   # 必要: python3 / node + playwright / ffmpeg
+```
+</details>
+
+---
+
+## 👤 作者
+
+**Yasunori Morishima（盛島康徳）**
+- GitHub: [@yasumorishima](https://github.com/yasumorishima)
+- Kaggle: [@yasunorim](https://www.kaggle.com/yasunorim)
+- LinkedIn: [Yasunori Morishima](https://www.linkedin.com/in/yasunori-morishima-b70229241/)
+
+## 📄 ライセンス
+
+MIT License
+
+> 💡 *カレンダー管理を、だれにでもシンプルに。*
