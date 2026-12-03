@@ -23,4 +23,9 @@ Google Apps Script のWebアプリ（カレンダー一括登録ツール）。�
 3. 生成された `~/.clasprc.json` の内容を Secret `CLASPRC_JSON` に登録してもらう（Secret はこちらから設定できない）
 
 ## 動作確認
-- `google.script.run` をモックした HTML を Playwright（`/opt/pw-browsers` の Chromium）で開き、スマホ幅（430px）でスクリーンショット確認する
+- `google.script.run` をモックした HTML（`docs/screenshots/make_mock.py` で生成できる）を Playwright（`/opt/pw-browsers` の Chromium）で開き、スマホ幅（430px）でスクリーンショット確認する
+
+## README の画像・GIF
+- `docs/images/` の画像と `demo.gif` は `./docs/screenshots/make.sh` で作り直せる（モック → Playwright → ffmpeg）
+- 画面（`Index.html`）の見た目を変えたら作り直して README と一緒にコミットする
+- README は非エンジニア向け（日本語・画像中心）。技術的な話は「開発者向け情報」の折りたたみ内に書く
