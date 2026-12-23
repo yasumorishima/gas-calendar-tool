@@ -27,6 +27,7 @@ Google Apps Script のWebアプリ（カレンダー一括登録ツール）。�
 
 ## README の画像・GIF
 - `docs/images/` の画像と `demo.gif` は `./docs/screenshots/make.sh` で作り直せる（モック → Playwright → ffmpeg）
+- 冒頭の `overview3d.gif` は説明用の3Dイメージ。`docs/screenshots/scene3d.html`（three.js）を直して `./docs/screenshots/make3d.sh` で作り直す。3ステップの流れや言葉を変えたらこちらも合わせる
 - 画面（`Index.html`）の見た目を変えたら作り直して README と一緒にコミットする
 - README は非エンジニア向け（日本語・画像中心）。技術的な話は「開発者向け情報」の折りたたみ内に書く
 

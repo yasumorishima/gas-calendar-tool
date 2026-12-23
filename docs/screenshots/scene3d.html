@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>3D説明アニメーション</title>
+<style>
+html,body{margin:0;background:#eef0fb}
+body{width:800px;height:560px;overflow:hidden;position:relative;font-family:"Noto Sans CJK JP","IPAPGothic",sans-serif}
+canvas{display:block}
+#cap{position:absolute;left:0;right:0;bottom:22px;text-align:center}
+#cap span{display:inline-block;background:#2f3260;color:#fff;font-size:30px;font-weight:bold;padding:12px 30px;border-radius:16px}
+</style>
+<body><div id="cap"><span></span></div>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module">
+// README用の3Dアニメーション。window.renderAt(秒) で任意の時刻の絵を描く（capture3d.js が1コマずつ撮影）
+import * as THREE from 'three';
+const W = 800, H = 560;
+const FONT = '"Noto Sans CJK JP","IPAPGothic",sans-serif';
+const DAYS = [3, 4, 10, 11, 17];           // demo.gif と同じ日付
+const FIRST_DOW = 2, LAST = 31;            // 2026年12月は火曜はじまり
+const BLUE = 0x4a7bf7, PURPLE = 0x8b7cf0;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef0fb);
+const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc9cdf0, 1.75));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(-5, 12, 5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 });
+scene.add(sun);
+
+const clamp = x => Math.min(1, Math.max(0, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const back = x => { x = clamp(x); return 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; };
+
+// 角丸の板（上面が y=h）
+function slab(w, d, h, r, color) {
+  const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+  s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 8 });
+  g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.75 }));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+// 文字を書いた透明の板（真上向き）
+function label(w, d, draw) {
+  const c = document.createElement('canvas'), k = 200;
+  c.width = w * k; c.height = d * k;
+  const x = c.getContext('2d');
+  x.scale(k, k); x.textAlign = 'center'; x.textBaseline = 'middle';
+  draw(x, w, d);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+const text = (x, s, px, py, size, color) => { x.font = `bold ${size}px ${FONT}`; x.fillStyle = color; x.fillText(s, px, py); };
+
+const board = slab(8, 7.7, 0.25, 0.3, 0xffffff);
+board.position.set(1.7, -0.25, -0.15);
+scene.add(board);
+const head = label(8, 1.3, (x) => {
+  text(x, '2026年 12月', 4, 0.36, 0.52, '#2f3260');
+  [...'日月火水木金土'].forEach((s, i) => text(x, s, 0.7 + i * 1.1, 0.97, 0.34, i === 0 ? '#d64550' : i === 6 ? '#3565d8' : '#5b5f86'));
+});
+head.position.set(1.7, 0.01, -3.2);
+scene.add(head);
+
+const base = new THREE.Color(0xd9def3), picked = new THREE.Color(PURPLE), filled = new THREE.Color(0xc9c1fa);
+const tiles = {};
+for (let n = 1; n <= LAST; n++) {
+  const i = n - 1 + FIRST_DOW, col = i % 7, row = Math.floor(i / 7);
+  const g = new THREE.Group();
+  g.position.set(1.7 - 3.3 + col * 1.1, 0, -1.75 + row * 1.12);
+  const box = slab(1, 1.02, 0.12, 0.14, 0xd9def3);
+  const num = c => label(1, 1.02, (x) => text(x, n, 0.5, 0.25, 0.42, c));
+  const dark = num('#2f3260'), light = num('#ffffff');
+  dark.position.y = light.position.y = 0.13;
+  light.material.opacity = 0;
+  g.add(box, dark, light);
+  scene.add(g);
+  tiles[n] = { g, box, dark, light };
+}
+
+// 予定カード（1枚の元カードと、日付へ飛んでいく5枚）
+function card(w, d, big) {
+  const g = new THREE.Group();
+  g.add(slab(w, d, 0.12, big ? 0.2 : 0.08, BLUE));
+  const l = label(w, d, x => {
+    if (big) { text(x, '早番', w / 2, d * 0.34, 0.72, '#fff'); text(x, '7:00〜16:00', w / 2, d * 0.74, 0.4, '#fff'); }
+    else text(x, '早番', w / 2, d / 2, 0.42, '#fff');
+  });
+  l.position.y = 0.13;
+  g.add(l);
+  return g;
+}
+const source = card(2.7, 1.7, true);
+scene.add(source);
+const SRC = new THREE.Vector3(-4.15, 0.7, -0.5);
+const button = slab(2.7, 1.3, 0.4, 0.3, 0x4b3fc4);
+const btnOff = new THREE.Color(0xa9a6cf), btnOn = new THREE.Color(0x4b3fc4), btnLit = new THREE.Color(0x8f84ff);
+const btnText = label(2.7, 1.3, x => { text(x, 'カレンダーに', 1.35, 0.4, 0.38, '#fff'); text(x, '登録する', 1.35, 0.88, 0.38, '#fff'); });
+btnText.position.y = 0.415;
+button.add(btnText);
+button.position.set(-4.15, 0, 1.75);
+scene.add(button);
+const flyers = DAYS.map(() => { const c = card(0.96, 0.5, false); c.children[0].castShadow = false; scene.add(c); return c; });
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.13 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.27; floor.receiveShadow = true;
+scene.add(floor);
+
+// タップ位置の赤丸（demo.gif と同じ見せ方）
+const tap = new THREE.Mesh(new THREE.CircleGeometry(0.36, 40), new THREE.MeshBasicMaterial({ color: 0xff4757, transparent: true, depthTest: false }));
+tap.rotation.x = -Math.PI / 2; tap.renderOrder = 10;
+scene.add(tap);
+
+const PICK = i => 2.4 + i * 0.42, PRESS = 5.1, FLY = i => 5.6 + i * 0.42, DONE = 8.0;
+const TAPS = [[0.6, () => new THREE.Vector3(SRC.x + 0.9, 0.95, SRC.z + 0.55)],
+  ...DAYS.map((n, i) => [PICK(i), () => tiles[n].g.position.clone().add(new THREE.Vector3(0.2, 0.35, 0.2))]),
+  [PRESS, () => new THREE.Vector3(button.position.x + 0.95, 0.5, button.position.z + 0.3)]];
+const CAPS = [[0, '① 予定を1つ決める'], [2.0, '② 日付を選ぶ'], [4.7, '③ 「カレンダーに登録する」を押す'], [DONE, '5日分がまとめて入りました']];
+window.DURATION = 12;
+let first;                                 // 最初のコマ（最後に重ねてループをつなぐ）
+window.renderAt = t => {
+  // 正面 → 斜めの立体 → 結果は読みやすい正面寄りへ
+  const k = ease((t - 1.2) / 1.1), z = ease((t - DONE + 0.2) / 0.9);
+  const a = THREE.MathUtils.lerp(THREE.MathUtils.lerp(1.5, 0.98, k), 1.3, z);
+  const dist = THREE.MathUtils.lerp(THREE.MathUtils.lerp(18, 17, k), 17.4, z), yaw = -0.18 * k * (1 - z);
+  const target = new THREE.Vector3(0, 0, 0.6);
+  camera.position.set(target.x + dist * Math.cos(a) * Math.sin(yaw), dist * Math.sin(a), target.z + dist * Math.cos(a) * Math.cos(yaw));
+  camera.lookAt(target);
+
+  source.position.copy(SRC);
+  source.scale.setScalar(1 + 0.12 * Math.sin(Math.PI * clamp((t - 0.6) / 0.5)));
+  const press = Math.sin(Math.PI * clamp((t - PRESS) / 0.5));
+  button.scale.y = 1 - 0.7 * press;
+  button.material.color.copy(btnOff).lerp(btnOn, ease((t - 4.5) / 0.3)).lerp(btnLit, press);
+
+  tap.visible = false;
+  for (const [at, pos] of TAPS) {
+    const u = (t - at + 0.1) / 0.36;
+    if (u >= 0 && u < 1) { tap.visible = true; tap.position.copy(pos()); tap.scale.setScalar(0.7 + 0.5 * u); tap.material.opacity = 0.85 * (1 - u * u); }
+  }
+
+  DAYS.forEach((n, i) => {
+    const T = tiles[n], p = back((t - PICK(i)) / 0.35), q = clamp(p);
+    const f = ease((t - FLY(i)) / 0.75), land = ease((t - FLY(i) - 0.65) / 0.3), c = flyers[i];
+    T.box.scale.y = 1 + 1.5 * p;
+    T.box.material.color.copy(base).lerp(picked, q).lerp(filled, land);
+    T.dark.position.y = T.light.position.y = 0.12 * T.box.scale.y + 0.012;
+    T.light.material.opacity = q * (1 - land); T.dark.material.opacity = 1 - T.light.material.opacity;
+    c.visible = t > FLY(i);
+    const end = T.g.position.clone().add(new THREE.Vector3(0, 0.12 * T.box.scale.y + 0.01, 0.23));
+    c.position.lerpVectors(SRC, end, f);
+    c.position.y += 0.2 * (1 - f) + Math.sin(Math.PI * f) * 0.7;
+    c.scale.setScalar(Math.max(0.001, ease(f * 6) * (1.3 - 0.3 * f)));
+  });
+  renderer.render(scene, camera);
+
+  const out = ease((t - 11.4) / 0.6);
+  if (first) first.style.opacity = out;
+  const cap = document.querySelector('#cap span');
+  cap.textContent = out > 0.5 ? CAPS[0][1] : CAPS.filter(c => t >= c[0]).pop()[1];
+  cap.style.opacity = Math.abs(1 - 2 * out);
+};
+window.renderAt(0);
+first = new Image();
+first.src = renderer.domElement.toDataURL();
+first.style.cssText = 'position:absolute;left:0;top:0;opacity:0';
+document.querySelector('#cap').before(first);
+await first.decode();
+window.ready = true;
+</script></body></html>
