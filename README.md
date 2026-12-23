@@ -4,9 +4,9 @@
 シフト（早番・遅番）、通院、定例の予定などを、1日ずつ入力する手間なく登録できます。
 
 <p align="center">
-  <img src="docs/images/demo.gif" width="320" alt="使い方の流れ（よく使う予定をタップ → 日付をタップ → 登録）">
+  <img src="docs/images/overview3d.gif" width="640" alt="予定を1つ決めて、日付を選び、「カレンダーに登録する」を押すと、選んだ5日分のカレンダーに予定がまとめて入る様子の3Dアニメーション">
 </p>
-<p align="center"><sub>▲ 実際の操作の流れ（約20秒）。赤い丸がタップした場所です</sub></p>
+<p align="center"><sub>▲ しくみのイメージ（実際の画面は下の「使い方」にあります）</sub></p>
 
 ---
 
@@ -26,6 +26,11 @@
 ## 📖 使い方（3ステップ）
 
 画面は上から **① → ② → ③** の順に並んでいます。上から順に進めるだけです。
+
+<p align="center">
+  <img src="docs/images/demo.gif" width="320" alt="使い方の流れ（よく使う予定をタップ → 日付をタップ → 登録）">
+</p>
+<p align="center"><sub>▲ 実際の操作の流れ（約20秒）。赤い丸がタップした場所です</sub></p>
 
 <table>
 <tr>
@@ -203,6 +208,13 @@ addEventsToCalendarDirectly(calendarId, month, days, title, isAllDay, start, end
 
 ```bash
 ./docs/screenshots/make.sh   # 必要: python3 / node + playwright / ffmpeg
+```
+
+冒頭の3Dアニメーション（`overview3d.gif`）は画面の撮影ではなく、three.js で描いた説明用のイメージです。
+場面は `docs/screenshots/scene3d.html` にあり、次のコマンドで作り直せます。
+
+```bash
+./docs/screenshots/make3d.sh # 必要: node + playwright / npm / ffmpeg
 ```
 </details>
 
